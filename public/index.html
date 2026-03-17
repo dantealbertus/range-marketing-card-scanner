@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080D1A" />
+  <title>Business Card Scanner — Range Marketing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:            #080D1A;
+      --surface:       #0e1626;
+      --card:          #0c1423;
+      --accent:        #3E86F5;
+      --accent-hover:  #2D7DF6;
+      --accent-dim:    rgba(62,134,245,0.12);
+      --border:        rgba(62,134,245,0.2);
+      --border-focus:  #3E86F5;
+      --success:       #3ecf73;
+      --danger:        #e05252;
+      --text-primary:  #ffffff;
+      --text-secondary:rgba(255,255,255,0.65);
+      --text-muted:    rgba(255,255,255,0.32);
+      --radius-sm:     4px;
+      --radius-md:     8px;
+      --radius-lg:     12px;
+      --shadow:        0 4px 24px rgba(0,0,0,0.5);
+      --t:             0.2s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; }
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Logo bar ── */
+    .logo-bar {
+      background: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .logo-bar__img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .app { max-width: 520px; margin: 0 auto; padding: 28px 16px 80px; }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      padding: 0 0 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .header__title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+    .header__sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    /* ── Add card button ── */
+    .btn-add {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 16px;
+      background: var(--accent); color: #ffffff;
+      border: none; border-radius: var(--radius-sm);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px; font-weight: 800;
+      cursor: pointer; letter-spacing: 1px;
+      transition: background var(--t), transform var(--t);
+      -webkit-tap-highlight-color: transparent; user-select: none;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+    }
+    .btn-add:active { background: var(--accent-hover); transform: scale(0.98); }
+    #fileInput { display: none; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 48px 20px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted); text-align: center; gap: 10px; margin-bottom: 28px;
+    }
+    .empty-state__icon { font-size: 38px; opacity: 0.4; }
+    .empty-state__text { font-size: 16px; color: var(--text-secondary); }
+
+    /* ── Intake section ── */
+    .intake-section { margin-bottom: 28px; }
+
+    .intake-item {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Card header */
+    .card-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-num {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--accent-dim); border: 1.5px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px; font-weight: 800; color: var(--accent); flex-shrink: 0;
+    }
+    .card-title {
+      flex: 1;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px; font-weight: 700;
+      color: var(--text-primary);
+    }
+    .btn-remove {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: rgba(224,82,82,0.1); color: var(--danger);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: background var(--t);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-remove:active { background: rgba(224,82,82,0.25); }
+
+    /* Photo row */
+    .photo-row {
+      display: flex; gap: 12px; padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .photo-slot { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .slot-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--accent);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .slot-label .check { color: var(--success); }
+    .slot-thumb {
+      width: 100%; aspect-ratio: 4/3; object-fit: cover;
+      border-radius: var(--radius-sm); display: block;
+    }
+    .slot-empty {
+      width: 100%; aspect-ratio: 4/3;
+      background: var(--surface);
+      border: 1.5px dashed rgba(62,134,245,0.2);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+    }
+    .slot-tap {
+      cursor: pointer;
+      transition: border-color var(--t), background var(--t);
+      -webkit-tap-highlight-color: transparent;
+      flex-direction: column; gap: 6px;
+      text-align: center; padding: 8px;
+    }
+    .slot-tap:active { border-color: var(--accent); background: rgba(62,134,245,0.06); }
+    .slot-tap__icon { font-size: 20px; opacity: 0.5; }
+    .slot-tap__text {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 600;
+      color: var(--text-secondary); line-height: 1.3;
+    }
+    .slot-locked { opacity: 0.3; cursor: not-allowed; }
+    .btn-capture {
+      width: 100%; padding: 8px;
+      background: transparent;
+      border: 1px solid rgba(62,134,245,0.2);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: border-color var(--t), color var(--t);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-capture:active { border-color: var(--accent); color: var(--accent); }
+    .btn-skip {
+      background: none; border: none; color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; cursor: pointer; text-decoration: underline;
+      padding: 2px 0; text-align: center; width: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Form body */
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--accent);
+    }
+    textarea.field-input,
+    input.field-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      padding: 12px 14px; outline: none;
+      transition: border-color var(--t);
+      -webkit-appearance: none; appearance: none;
+    }
+    textarea.field-input:focus,
+    input.field-input:focus { border-color: var(--border-focus); }
+    textarea.field-input { resize: none; min-height: 88px; line-height: 1.5; overflow: hidden; }
+    input.field-input[type="date"] {
+      color-scheme: dark;
+      min-height: 50px;
+      line-height: normal;
+    }
+    input.field-input[type="text"] {
+      min-height: 50px;
+    }
+    textarea.field-input::placeholder,
+    input.field-input::placeholder { color: var(--text-muted); }
+
+    .follow-up-row { display: flex; flex-direction: column; gap: 10px; }
+    @media (min-width: 420px) {
+      .follow-up-row { flex-direction: row; }
+      .follow-up-row .field-group { flex: 1; }
+    }
+
+    /* Progress */
+    .progress-wrap { margin-bottom: 20px; display: none; }
+    .progress-wrap.visible { display: block; }
+    .progress-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; text-align: center;
+    }
+    .progress-bar-track {
+      height: 8px; background: var(--surface);
+      border-radius: 99px; overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--accent);
+      border-radius: 99px; transition: width 0.4s ease; width: 0%;
+      box-shadow: 0 0 10px rgba(62,134,245,0.6);
+    }
+
+    /* Submit */
+    .btn-submit {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 16px;
+      background: var(--accent); color: #ffffff;
+      border: none; border-radius: var(--radius-sm);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px; font-weight: 800;
+      letter-spacing: 1px; text-transform: uppercase;
+      cursor: pointer;
+      transition: background var(--t), transform var(--t), opacity var(--t);
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .btn-submit:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-submit:not(:disabled):active { background: var(--accent-hover); transform: scale(0.98); }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.25); border-top-color: #ffffff;
+      border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+    .progress-bar-fill.indeterminate {
+      width: 40% !important;
+      background: linear-gradient(90deg, var(--accent) 0%, #7ab4ff 50%, var(--accent) 100%);
+      background-size: 200% auto;
+      animation: shimmer 1.4s linear infinite;
+    }
+
+    /* Results */
+    .results-section { margin-top: 28px; display: none; }
+    .results-section.visible { display: block; }
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+    .result-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px; margin-bottom: 12px;
+    }
+    .result-card--success { border-color: rgba(62,207,115,0.4); }
+    .result-card--error   { border-color: rgba(224,82,82,0.4); }
+    .result-card__header  { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .result-badge {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .result-badge--success { background: var(--success); color: #fff; }
+    .result-badge--error   { background: var(--danger);  color: #fff; }
+    .result-card__title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px; font-weight: 700; color: var(--text-secondary);
+    }
+    .result-card__fields  { display: flex; flex-direction: column; gap: 7px; }
+    .result-field         { display: flex; gap: 10px; font-size: 15px; }
+    .result-field__key    { color: var(--accent); font-weight: 600; min-width: 120px; flex-shrink: 0; font-size: 14px; }
+    .result-field__value  { color: var(--text-primary); word-break: break-all; }
+    .result-field__value--null { color: var(--text-muted); font-style: italic; }
+    .result-link {
+      margin-top: 10px; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 14px; color: var(--accent); text-decoration: none; font-weight: 600;
+    }
+    .result-link:hover { text-decoration: underline; }
+    .result-card__error-msg { font-size: 14px; color: #f08080; margin-top: 4px; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; gap: 8px; z-index: 1000;
+      width: calc(100% - 32px); max-width: 420px; pointer-events: none;
+    }
+    .toast {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 16px 18px; border-radius: var(--radius-md);
+      font-size: 15px; font-weight: 500; line-height: 1.45;
+      pointer-events: auto; animation: toastIn 0.25s ease forwards;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+    }
+    .toast.hiding { animation: toastOut 0.25s ease forwards; }
+    .toast--success { background: var(--card); border: 1.5px solid rgba(62,207,115,0.4); color: #6eeaaa; }
+    .toast--error   { background: var(--card); border: 1.5px solid rgba(224,82,82,0.4);  color: #f08080; }
+    .toast__icon    { font-size: 18px; flex-shrink: 0; }
+    .toast__body    { flex: 1; }
+    .toast__title   { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+    .toast__message { opacity: 0.85; font-size: 14px; }
+    @keyframes toastIn  { from { opacity:0; transform:translateY(14px) scale(0.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes toastOut { from { opacity:1; transform:translateY(0) scale(1); } to { opacity:0; transform:translateY(8px) scale(0.97); } }
+  </style>
+</head>
+<body>
+  <div class="logo-bar">
+    <img
+      class="logo-bar__img"
+      src="https://rangemarketing.com/media/Range-Marketing-Image-1.png"
+      alt="Range Marketing"
+      onerror="this.style.display='none'"
+    />
+  </div>
+
+  <div class="app">
+
+    <div class="header">
+      <h1 class="header__title">Business Card Scanner</h1>
+      <p class="header__sub">Scan your business cards and send new contacts straight to your CRM.</p>
+    </div>
+
+    <button class="btn-add" id="btnAdd" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      Add Card
+    </button>
+
+    <input type="file" id="fileInput" accept="image/*" capture="environment" />
+
+    <div class="empty-state" id="emptyState">
+      <div class="empty-state__icon">🪪</div>
+      <span class="empty-state__text">No cards yet.<br>Tap "Add Card" to get started.</span>
+    </div>
+
+    <div class="intake-section" id="intakeSection" style="display:none;">
+      <p class="section-label">Cards (<span id="cardCount">0</span>)</p>
+      <div id="intakeList"></div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <p class="progress-label" id="progressLabel">Processing...</p>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill"></div></div>
+    </div>
+
+    <button class="btn-submit" id="btnSubmit" type="button" disabled>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+      Send to CRM
+    </button>
+
+    <div class="results-section" id="resultsSection">
+      <div class="divider"></div>
+      <p class="section-label">Results</p>
+      <div id="resultsList"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const cards = [];
+    let isProcessing = false;
+    let nextId = 1;
+    let captureTarget = null;
+
+    const btnAdd        = document.getElementById('btnAdd');
+    const btnSubmit     = document.getElementById('btnSubmit');
+    const fileInput     = document.getElementById('fileInput');
+    const intakeList    = document.getElementById('intakeList');
+    const intakeSection = document.getElementById('intakeSection');
+    const emptyState    = document.getElementById('emptyState');
+    const cardCount     = document.getElementById('cardCount');
+    const progressWrap  = document.getElementById('progressWrap');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressFill  = document.getElementById('progressFill');
+    const resultsSection= document.getElementById('resultsSection');
+    const resultsList   = document.getElementById('resultsList');
+    const toastContainer= document.getElementById('toastContainer');
+
+    btnAdd.addEventListener('click', () => {
+      if (isProcessing) return;
+      const card = {
+        id: nextId++,
+        front: null, back: null,
+        notes: '', followUpTask: '',
+        followUpDate: '',
+      };
+      cards.push(card);
+      renderCard(card);
+      syncUI();
+      triggerCapture(card.id, 'front');
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      fileInput.value = '';
+      if (!file || !captureTarget) return;
+
+      const { cardId, side } = captureTarget;
+      captureTarget = null;
+
+      const card = cards.find(c => c.id === cardId);
+      if (!card) return;
+
+      if (card[side]) URL.revokeObjectURL(card[side].url);
+      card[side] = { file, url: URL.createObjectURL(file) };
+      updateCard(card);
+      syncUI();
+
+      if (side === 'front') {
+        setTimeout(() => triggerCapture(cardId, 'back'), 400);
+      }
+    });
+
+    function triggerCapture(cardId, side) {
+      captureTarget = { cardId, side };
+      fileInput.click();
+    }
+
+    function renderCard(card) {
+      const el = document.createElement('div');
+      el.className = 'intake-item';
+      el.id = `card-${card.id}`;
+      intakeList.appendChild(el);
+      updateCard(card);
+    }
+
+    function updateCard(card) {
+      const el = document.getElementById(`card-${card.id}`);
+      if (!el) return;
+      const num      = cards.findIndex(c => c.id === card.id) + 1;
+      const hasFront = !!card.front;
+      const hasBack  = !!card.back;
+
+      el.innerHTML = `
+        <div class="card-header">
+          <div class="card-num">${num}</div>
+          <span class="card-title">Card ${num}</span>
+          <button class="btn-remove" type="button" data-id="${card.id}" title="Remove">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="photo-row">
+          <div class="photo-slot">
+            <div class="slot-label">Front ${hasFront ? '<span class="check">✓</span>' : ''}</div>
+            ${hasFront
+              ? `<img class="slot-thumb" src="${card.front.url}" alt="Front" data-side="front" style="cursor:pointer;" />`
+              : `<div class="slot-empty slot-tap" data-side="front">
+                   <span class="slot-tap__icon">📷</span>
+                   <span class="slot-tap__text">Take Front Photo</span>
+                 </div>`}
+            ${hasFront
+              ? `<button class="btn-capture" type="button" data-id="${card.id}" data-side="front">↺ Retake</button>`
+              : ''}
+          </div>
+
+          <div class="photo-slot">
+            <div class="slot-label">Back ${hasBack ? '<span class="check">✓</span>' : ''}</div>
+            ${hasBack
+              ? `<img class="slot-thumb" src="${card.back.url}" alt="Back" data-side="back" style="cursor:pointer;" />`
+              : hasFront
+                ? `<div class="slot-empty slot-tap" data-side="back">
+                     <span class="slot-tap__icon">📷</span>
+                     <span class="slot-tap__text">Take Back Photo</span>
+                   </div>`
+                : `<div class="slot-empty slot-locked">
+                     <span class="slot-tap__text">Take Back Photo</span>
+                   </div>`}
+            ${hasBack
+              ? `<button class="btn-capture" type="button" data-id="${card.id}" data-side="back">↺ Retake</button>`
+              : hasFront
+                ? `<button class="btn-skip" type="button" data-action="skip">No back side</button>`
+                : ''}
+          </div>
+        </div>
+
+        ${hasFront ? `
+        <div class="card-body">
+          <div class="field-group">
+            <label class="field-label" for="notes_${card.id}">Notes</label>
+            <textarea class="field-input" id="notes_${card.id}" placeholder="Notes about this contact...">${escapeHtml(card.notes)}</textarea>
+          </div>
+          <div class="follow-up-row">
+            <div class="field-group" style="flex:1;">
+              <label class="field-label" for="task_${card.id}">Follow-up Task</label>
+              <input class="field-input" type="text" id="task_${card.id}" placeholder="e.g. Send proposal" value="${escapeHtml(card.followUpTask)}" />
+            </div>
+            <div class="field-group" style="flex:1;">
+              <label class="field-label" for="date_${card.id}">Due Date</label>
+              <input class="field-input" type="date" id="date_${card.id}" value="${escapeHtml(card.followUpDate)}" />
+            </div>
+          </div>
+        </div>
+        ` : ''}
+      `;
+
+      el.querySelector('.btn-remove').addEventListener('click', () => {
+        if (!isProcessing) removeCard(card.id);
+      });
+
+      el.querySelectorAll('.btn-capture').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!isProcessing) triggerCapture(+btn.dataset.id, btn.dataset.side);
+        });
+      });
+
+      el.querySelectorAll('.slot-tap').forEach(slot => {
+        slot.addEventListener('click', () => {
+          if (!isProcessing) triggerCapture(card.id, slot.dataset.side);
+        });
+      });
+
+      el.querySelectorAll('.slot-thumb[data-side]').forEach(img => {
+        img.addEventListener('click', () => {
+          if (!isProcessing) triggerCapture(card.id, img.dataset.side);
+        });
+      });
+
+      const skipBtn = el.querySelector('[data-action="skip"]');
+      if (skipBtn) skipBtn.addEventListener('click', () => syncUI());
+
+      const notesEl = el.querySelector(`#notes_${card.id}`);
+      const taskEl  = el.querySelector(`#task_${card.id}`);
+      const dateEl  = el.querySelector(`#date_${card.id}`);
+      if (notesEl) notesEl.addEventListener('input', e => {
+        card.notes = e.target.value;
+        e.target.style.height = 'auto';
+        e.target.style.height = e.target.scrollHeight + 'px';
+      });
+      if (taskEl) taskEl.addEventListener('input',  e => { card.followUpTask = e.target.value; });
+      if (dateEl) dateEl.addEventListener('change', e => { card.followUpDate = e.target.value; });
+    }
+
+    function removeCard(id) {
+      const idx = cards.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      const c = cards[idx];
+      if (c.front) URL.revokeObjectURL(c.front.url);
+      if (c.back)  URL.revokeObjectURL(c.back.url);
+      cards.splice(idx, 1);
+      document.getElementById(`card-${id}`)?.remove();
+      cards.forEach(card => updateCard(card));
+      syncUI();
+    }
+
+    function syncUI() {
+      const count = cards.length;
+      const ready = cards.filter(c => c.front).length;
+      cardCount.textContent       = count;
+      emptyState.style.display    = count === 0 ? 'flex' : 'none';
+      intakeSection.style.display = count === 0 ? 'none' : 'block';
+      btnSubmit.disabled          = ready === 0 || isProcessing;
+    }
+
+    btnSubmit.addEventListener('click', async () => {
+      if (isProcessing) return;
+      await processCards();
+    });
+
+    async function processCards() {
+      isProcessing = true;
+      syncUI();
+      progressWrap.classList.add('visible');
+      resultsSection.classList.remove('visible');
+      resultsList.innerHTML = '';
+
+      const readyCards = cards.filter(c => c.front);
+      const total      = readyCards.length;
+
+      const formData = new FormData();
+      readyCards.forEach((c, i) => {
+        formData.append(`front_${i}`, c.front.file);
+        if (c.back) formData.append(`back_${i}`, c.back.file);
+        formData.append(`notes_${i}`,         c.notes        || '');
+        formData.append(`follow_up_task_${i}`, c.followUpTask || '');
+        const d = c.followUpDate ? new Date(c.followUpDate + 'T12:00:00') : null;
+        formData.append(`follow_up_date_${i}`, d ? d.toLocaleDateString('en-US') : '');
+      });
+
+      progressFill.classList.add('indeterminate');
+      progressFill.style.width = '';
+      progressLabel.textContent = total === 1 ? 'Sending card to CRM...' : `Sending ${total} cards to CRM...`;
+
+      let done = 0;
+      function updateProgress(n) {
+        done = n;
+        if (n >= total) {
+          progressFill.classList.remove('indeterminate');
+          progressFill.style.width = '100%';
+          progressLabel.textContent = 'Done!';
+        }
+      }
+      updateProgress(0);
+      const tick = setInterval(() => { if (done < total) updateProgress(done); }, 1500);
+
+      let data;
+      try {
+        const res = await fetch('/api/process', { method: 'POST', body: formData });
+        clearInterval(tick);
+        updateProgress(total);
+        if (!res.ok) {
+          const b = await res.json().catch(() => ({}));
+          throw new Error(b.error || `Server error ${res.status}`);
+        }
+        data = await res.json();
+      } catch (err) {
+        clearInterval(tick);
+        isProcessing = false;
+        progressWrap.classList.remove('visible');
+        showToast('error', 'Send failed', err.message);
+        syncUI();
+        return;
+      }
+
+      const results = data.results || [];
+      let allSuccess = true;
+
+      results.forEach((r, i) => {
+        const card = readyCards[i];
+        const num  = i + 1;
+        if (!r.success) allSuccess = false;
+
+        const el = document.createElement('div');
+        el.className = `result-card ${r.success ? 'result-card--success' : 'result-card--error'}`;
+        const fv = v => v
+          ? `<span class="result-field__value">${escapeHtml(String(v))}</span>`
+          : `<span class="result-field__value result-field__value--null">—</span>`;
+        el.innerHTML = `
+          <div class="result-card__header">
+            <div class="result-badge result-badge--${r.success ? 'success' : 'error'}">${r.success ? '✓' : '✕'}</div>
+            <span class="result-card__title">Card ${num} — ${r.success ? 'sent successfully' : 'failed'}</span>
+          </div>
+          ${r.success ? `
+            <div class="result-card__fields">
+              <div class="result-field"><span class="result-field__key">Notes</span>${fv(card?.notes)}</div>
+              <div class="result-field"><span class="result-field__key">Follow-up task</span>${fv(card?.followUpTask)}</div>
+              <div class="result-field"><span class="result-field__key">Follow-up date</span>${fv(card?.followUpDate)}</div>
+            </div>
+            ${r.image_url ? `<a class="result-link" href="${escapeHtml(r.image_url)}" target="_blank" rel="noopener">View image ↗</a>` : ''}
+          ` : `<p class="result-card__error-msg">${escapeHtml(r.error || 'Unknown error')}</p>`}
+        `;
+        resultsList.appendChild(el);
+      });
+
+      resultsSection.classList.add('visible');
+      isProcessing = false;
+      progressWrap.classList.remove('visible');
+      syncUI();
+
+      if (allSuccess) {
+        showToast('success', 'Cards are successfully sent to the CRM.');
+      } else {
+        const ok = results.filter(r => r.success).length;
+        if (ok > 0) showToast('error', 'Partially sent', `${ok} of ${total} cards sent. Check results above.`);
+        else        showToast('error', 'Send failed', 'No cards could be processed. Check results above.');
+      }
+    }
+
+    function showToast(type, title, message = '', duration = 5000) {
+      const icons = { success: '✅', error: '❌' };
+      const t = document.createElement('div');
+      t.className = `toast toast--${type}`;
+      t.innerHTML = `
+        <span class="toast__icon">${icons[type]}</span>
+        <div class="toast__body">
+          <div class="toast__title">${escapeHtml(title)}</div>
+          ${message ? `<div class="toast__message">${escapeHtml(message)}</div>` : ''}
+        </div>
+      `;
+      toastContainer.appendChild(t);
+      const remove = () => {
+        t.classList.add('hiding');
+        t.addEventListener('animationend', () => t.remove(), { once: true });
+      };
+      const timer = setTimeout(remove, duration);
+      t.addEventListener('click', () => { clearTimeout(timer); remove(); });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    syncUI();
+  </script>
+</body>
+</html>
